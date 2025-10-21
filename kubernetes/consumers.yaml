@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-consumer
+  namespace: sopes3
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kafka-consumer
+  template:
+    metadata:
+      labels:
+        app: kafka-consumer
+    spec:
+      containers:
+      - name: kafka-consumer
+        image: 34.31.7.251:5000/kafka-consumer:latest
+        imagePullPolicy: Always
+        env:
+        - name: KAFKA_URL
+          value: "kafka.messaging:9092"
+        - name: REDIS_URL
+          value: "valkey:6379"
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rabbitmq-consumer
+  namespace: sopes3
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rabbitmq-consumer
+  template:
+    metadata:
+      labels:
+        app: rabbitmq-consumer
+    spec:
+      containers:
+      - name: rabbitmq-consumer
+        image: 34.31.7.251:5000/rabbitmq-consumer:latest
+        imagePullPolicy: Always
+        env:
+        - name: RABBITMQ_URL
+          value: "amqp://guest:guest@rabbitmq.messaging:5672/"
+        - name: REDIS_URL
+          value: "valkey:6379"
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi

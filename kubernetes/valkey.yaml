@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: valkey-pvc
+  namespace: sopes3
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: valkey
+  namespace: sopes3
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: valkey
+  template:
+    metadata:
+      labels:
+        app: valkey
+    spec:
+      containers:
+      - name: valkey
+        image: valkey/valkey:7.2
+        ports:
+        - containerPort: 6379
+        volumeMounts:
+        - name: valkey-storage
+          mountPath: /data
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        command:
+        - valkey-server
+        - /data/valkey.conf
+        - --save
+        - "60"
+        - "1000"
+      volumes:
+      - name: valkey-storage
+        persistentVolumeClaim:
+          claimName: valkey-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: valkey
+  namespace: sopes3
+spec:
+  selector:
+    app: valkey
+  ports:
+  - protocol: TCP
+    port: 6379
+    targetPort: 6379
+  type: ClusterIP

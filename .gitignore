@@ -1,0 +1,14 @@
+rust-api/target/
+go-services/*/go.sum
+.DS_Store
+*.swp
+*.swo
+*~
+.idea/
+*.iml
+.vscode/
+node_modules/
+dist/
+build/
+.env
+*.log
